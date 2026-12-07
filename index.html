@@ -1,0 +1,1295 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#fff9f0">
+
+    <title>PixelForge - Fun Starts Here!</title>
+    <meta name="description" content="Explore colourful games, creative technology and exciting digital adventures with PixelForge.">
+<!-- Change urls in 1place/singlepoint inline js,search "const SITE_CONFIG = {"" -->
+    <!-- Bootstrap 5.2.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900;1000&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --purple: #7654ee;
+            --purple-dark: #5e3bd5;
+            --pink: #ff719b;
+            --yellow: #ffcb55;
+            --blue: #53b9f5;
+            --green: #54cba0;
+            --dark: #292448;
+            --muted: #77748c;
+            --cream: #fffaf2;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            color: var(--dark);
+            background: #fff;
+            overflow-x: hidden;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        img {
+            max-width: 100%;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: rgba(255,255,255,.96);
+            padding: 15px 0;
+            border-bottom: 1px solid #f2eff9;
+            box-shadow: 0 3px 20px rgba(50,30,100,.035);
+        }
+
+        .navbar-brand {
+            font-size: 25px;
+            font-weight: 1000;
+            color: var(--dark);
+            letter-spacing: -1px;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #eee8ff;
+            color: var(--purple);
+            border-radius: 14px;
+            margin-right: 7px;
+        }
+
+        .nav-link {
+            font-weight: 800;
+            color: #625e78;
+            font-size: 15px;
+            margin: 0 10px;
+        }
+
+        .nav-link:hover {
+            color: var(--purple);
+        }
+
+        .btn-main {
+            background: var(--purple);
+            color: white;
+            padding: 13px 27px;
+            border-radius: 14px;
+            font-weight: 900;
+            border: none;
+            transition: .25s;
+        }
+
+        .btn-main:hover {
+            background: var(--purple-dark);
+            color: white;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(118,84,238,.2);
+        }
+
+        .btn-light-custom {
+            background: white;
+            color: var(--dark);
+            padding: 13px 27px;
+            border-radius: 14px;
+            border: 2px solid #eeeaf7;
+            font-weight: 900;
+            transition: .25s;
+        }
+
+        .btn-light-custom:hover {
+            border-color: var(--purple);
+            color: var(--purple);
+            transform: translateY(-3px);
+        }
+
+        /* HERO */
+
+        .hero {
+            background: var(--cream);
+            position: relative;
+            padding: 90px 0 100px;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: "";
+            width: 300px;
+            height: 300px;
+            position: absolute;
+            border-radius: 50%;
+            background: #ffebba;
+            top: -160px;
+            left: -100px;
+        }
+
+        .hero::after {
+            content: "";
+            width: 250px;
+            height: 250px;
+            position: absolute;
+            border-radius: 50%;
+            background: #e6e0ff;
+            bottom: -150px;
+            right: -70px;
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+        }
+
+        .hero-label {
+            display: inline-block;
+            background: #eee8ff;
+            color: var(--purple);
+            border-radius: 50px;
+            padding: 9px 17px;
+            font-size: 13px;
+            font-weight: 1000;
+            letter-spacing: .5px;
+        }
+
+        .hero h1 {
+            font-size: clamp(43px, 6vw, 69px);
+            font-weight: 1000;
+            line-height: 1.1;
+            letter-spacing: -2.5px;
+            margin: 25px 0;
+        }
+
+        .text-purple {
+            color: var(--purple);
+        }
+
+        .text-pink {
+            color: var(--pink);
+        }
+
+        .hero-description {
+            color: var(--muted);
+            font-size: 17px;
+            font-weight: 600;
+            line-height: 1.9;
+            max-width: 520px;
+        }
+
+        .hero-image-wrap {
+            position: relative;
+            padding: 15px;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 410px;
+            object-fit: cover;
+            border-radius: 35px;
+            border: 8px solid white;
+            box-shadow: 0 20px 50px rgba(60,40,100,.12);
+        }
+
+        .floating-bubble {
+            position: absolute;
+            padding: 14px 20px;
+            background: white;
+            border-radius: 18px;
+            box-shadow: 0 10px 35px rgba(50,30,90,.12);
+            font-weight: 900;
+            z-index: 2;
+        }
+
+        .bubble-one {
+            top: 35px;
+            left: -10px;
+            color: #ff8b42;
+        }
+
+        .bubble-two {
+            bottom: 35px;
+            right: -5px;
+            color: var(--purple);
+        }
+
+        /* COMMON SECTION */
+
+        .section-padding {
+            padding: 85px 0;
+        }
+
+        .section-label {
+            font-size: 13px;
+            font-weight: 1000;
+            letter-spacing: 1px;
+            color: var(--purple);
+            text-transform: uppercase;
+        }
+
+        .section-title {
+            font-size: clamp(32px, 4vw, 44px);
+            font-weight: 1000;
+            letter-spacing: -1.5px;
+        }
+
+        .section-description {
+            color: var(--muted);
+            font-weight: 600;
+            line-height: 1.8;
+        }
+
+        /* GAME CARDS */
+
+        .game-card {
+            background: white;
+            border-radius: 24px;
+            overflow: hidden;
+            border: 1px solid #f0edf6;
+            height: 100%;
+            transition: .3s ease;
+            box-shadow: 0 8px 25px rgba(40,30,70,.04);
+        }
+
+        .game-card:hover {
+            transform: translateY(-9px);
+            box-shadow: 0 18px 40px rgba(50,35,90,.12);
+        }
+
+        .game-image-wrap {
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-image {
+            width: 100%;
+            height: 220px;
+            object-fit: cover;
+            transition: .4s;
+        }
+
+        .game-card:hover .game-image {
+            transform: scale(1.06);
+        }
+
+        .game-badge {
+            position: absolute;
+            top: 15px;
+            left: 15px;
+            background: white;
+            padding: 7px 14px;
+            border-radius: 50px;
+            font-size: 12px;
+            font-weight: 1000;
+            color: var(--purple);
+        }
+
+        .game-card-body {
+            padding: 23px;
+        }
+
+        .game-card h4 {
+            font-size: 20px;
+            font-weight: 1000;
+            margin-bottom: 10px;
+        }
+
+        .game-card p {
+            font-size: 14px;
+            line-height: 1.8;
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .card-link {
+            color: var(--purple);
+            font-weight: 1000;
+            font-size: 14px;
+        }
+
+        .card-link:hover {
+            color: var(--pink);
+        }
+
+        .card-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 23px;
+            margin-bottom: 15px;
+        }
+
+        .bg-purple { background: #eee8ff; color: #7654ee; }
+        .bg-pink { background: #ffe6ef; color: #ff719b; }
+        .bg-yellow { background: #fff2cf; color: #e8a51e; }
+        .bg-blue { background: #e1f3ff; color: #36a9ee; }
+        .bg-green { background: #ddf8ed; color: #28ad7c; }
+
+        /* FEATURE STRIP */
+
+        .feature-strip {
+            background: #f7f4ff;
+            padding: 60px 0;
+        }
+
+        .feature-item {
+            text-align: center;
+            padding: 15px;
+        }
+
+        .feature-item i {
+            font-size: 32px;
+        }
+
+        .feature-item h5 {
+            font-weight: 1000;
+            margin-top: 12px;
+            font-size: 17px;
+        }
+
+        .feature-item p {
+            color: var(--muted);
+            font-size: 13px;
+            font-weight: 600;
+            margin-bottom: 0;
+        }
+
+        /* ABOUT */
+
+        .about-image {
+            height: 390px;
+            width: 100%;
+            object-fit: cover;
+            border-radius: 30px;
+        }
+
+        .about-box {
+            background: #fff5e4;
+            border-radius: 25px;
+            padding: 35px;
+        }
+
+        /* CTA */
+
+        .cta-section {
+            background: linear-gradient(120deg, #7957ee, #9d65e9);
+            border-radius: 30px;
+            padding: 70px 25px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .cta-section::before {
+            content: "★";
+            position: absolute;
+            top: 10px;
+            left: 7%;
+            font-size: 90px;
+            opacity: .12;
+        }
+
+        .cta-section::after {
+            content: "✦";
+            position: absolute;
+            right: 8%;
+            bottom: 0;
+            font-size: 110px;
+            opacity: .15;
+        }
+
+        .cta-section h2 {
+            font-weight: 1000;
+        }
+
+        .cta-section p {
+            color: rgba(255,255,255,.85);
+            font-weight: 600;
+        }
+
+        .btn-white {
+            background: white;
+            color: var(--purple);
+            border-radius: 14px;
+            padding: 14px 30px;
+            font-weight: 1000;
+            border: none;
+            position: relative;
+            z-index: 2;
+        }
+
+        .btn-white:hover {
+            background: #fff1d7;
+            color: var(--purple-dark);
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: #292448;
+            padding: 60px 0 25px;
+            color: white;
+        }
+
+        footer p, footer a {
+            color: #c1bdd5;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        footer a:hover {
+            color: #ffcb55;
+        }
+
+        footer h6 {
+            font-weight: 1000;
+            margin-bottom: 20px;
+        }
+
+        .footer-social a {
+            width: 38px;
+            height: 38px;
+            background: rgba(255,255,255,.1);
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 12px;
+            margin-right: 8px;
+            font-size: 17px;
+        }
+
+        /* RESPONSIVE */
+
+        @media(max-width: 991px) {
+            .hero {
+                padding: 65px 0;
+            }
+
+            .hero-image-wrap {
+                margin-top: 40px;
+            }
+
+            .navbar .btn-main {
+                display: inline-block;
+                margin-top: 12px;
+            }
+        }
+
+        @media(max-width: 576px) {
+            .hero h1 {
+                letter-spacing: -1.5px;
+            }
+
+            .hero-image {
+                height: 290px;
+            }
+
+            .section-padding {
+                padding: 65px 0;
+            }
+
+            .floating-bubble {
+                font-size: 12px;
+                padding: 10px 13px;
+            }
+
+            .bubble-one {
+                left: 0;
+            }
+
+            .bubble-two {
+                right: 0;
+            }
+        }
+
+
+/* PREMIUM PASTEL NAVBAR */
+
+.navbar {
+    background: #F0EBFF !important;
+    padding: 15px 0;
+    border-bottom: 2px solid #E4DAFF;
+    box-shadow: 0 4px 20px rgba(80, 60, 130, 0.06);
+}
+
+/* BRAND */
+
+.navbar-brand {
+    color: #49358D !important;
+    font-weight: 1000;
+}
+
+.brand-icon {
+    background: #7654EE;
+    color: #ffffff;
+}
+
+/* NAV LINKS */
+
+.navbar .nav-link {
+    color: #393253 !important;
+    font-weight: 800;
+    transition: all .25s ease;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link:focus {
+    color: #FF719B !important;
+}
+
+/* PLAY BUTTON */
+
+.navbar .btn-main {
+    background: #FF719B;
+    color: #ffffff !important;
+    border: 2px solid #FF719B;
+    border-radius: 14px;
+    font-weight: 900;
+    box-shadow: 0 5px 12px rgba(255,113,155,.2);
+}
+
+.navbar .btn-main:hover {
+    background: #7654EE;
+    border-color: #7654EE;
+    color: #ffffff !important;
+    transform: translateY(-2px);
+}
+
+/* TOGGLER */
+
+.navbar-toggler {
+    border: 2px solid #D8CBFF;
+    border-radius: 10px;
+}
+
+.navbar-toggler-icon {
+    filter: invert(35%) sepia(40%) saturate(1800%) hue-rotate(225deg);
+}
+
+/* MOBILE MENU */
+
+@media(max-width: 991px) {
+    .navbar .navbar-collapse {
+        background: #E9E1FF;
+        padding: 18px;
+        margin-top: 15px;
+        border-radius: 18px;
+    }
+
+    .navbar .nav-link {
+        padding: 10px 5px;
+    }
+
+    .navbar .btn-main {
+        display: inline-block;
+        margin-top: 10px;
+    }
+}
+
+
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+
+<nav class="navbar navbar-expand-lg sticky-top">
+    <div class="container">
+
+        <a class="navbar-brand" href="#home" id="brandLink">
+            <span class="brand-icon">
+                <i class="bi bi-controller"></i>
+            </span>
+            PixelForge<span class="text-purple">.</span>
+        </a>
+
+        <button class="navbar-toggler" type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#mainNavbar"
+                aria-controls="mainNavbar"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse" id="mainNavbar">
+
+            <ul class="navbar-nav ms-auto align-items-lg-center">
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#home">Home</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#games">Explore Games</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#about">About Us</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#contact">Contact</a>
+                </li>
+
+                <li class="nav-item ms-lg-3">
+                    <a href="#" id="navPlay" class="btn btn-main">
+                        <i class="bi bi-controller me-1"></i>
+                        Play Now
+                    </a>
+                </li>
+
+            </ul>
+
+        </div>
+    </div>
+</nav>
+
+<!-- HERO SECTION -->
+
+<section class="hero" id="home">
+
+    <div class="container">
+        <div class="row align-items-center">
+
+            <div class="col-lg-6 hero-content">
+
+                <span class="hero-label">
+                    <i class="bi bi-stars me-1"></i>
+                    LET THE FUN BEGIN!
+                </span>
+
+                <h1>
+                    Play. Learn.
+                    <span class="text-purple">Explore.</span>
+                    <span class="text-pink">Repeat!</span>
+                </h1>
+
+                <p class="hero-description">
+                    Welcome to a world full of fun, creativity and exciting
+                    adventures. Discover amazing games and explore a colourful
+                    digital playground made for curious minds!
+                </p>
+
+                <div class="d-flex flex-wrap gap-3 mt-4">
+
+                    <a href="#" id="heroPlay" class="btn btn-main btn-lg">
+                        <i class="bi bi-play-fill me-2"></i>
+                        Start Playing
+                    </a>
+
+                    <a href="#games" class="btn btn-light-custom btn-lg">
+                        Explore More
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+
+                </div>
+
+                <div class="mt-4 small fw-bold text-secondary">
+                    <i class="bi bi-heart-fill text-danger me-2"></i>
+                    Fun experiences. Creative possibilities.
+                </div>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <div class="hero-image-wrap">
+
+                    <div class="floating-bubble bubble-one">
+                        <i class="bi bi-stars text-warning me-1"></i>
+                        Let's Have Fun!
+                    </div>
+
+                    <img
+                        src="https://images.unsplash.com/photo-1596461404969-9ae70f2830c1?auto=format&fit=crop&w=1000&q=85"
+                        alt="Colourful toys and playful environment"
+                        class="hero-image"
+                        fetchpriority="high"
+                    >
+
+                    <div class="floating-bubble bubble-two">
+                        <i class="bi bi-controller me-1"></i>
+                        Ready, Player One?
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+</section>
+
+<!-- FEATURE STRIP -->
+
+<section class="feature-strip">
+
+    <div class="container">
+
+        <div class="row g-4">
+
+            <div class="col-6 col-lg-3">
+                <div class="feature-item">
+                    <i class="bi bi-controller text-purple"></i>
+                    <h5>Fun Games</h5>
+                    <p>Enjoy exciting adventures</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="feature-item">
+                    <i class="bi bi-palette text-pink"></i>
+                    <h5>Be Creative</h5>
+                    <p>Imagine and create</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="feature-item">
+                    <i class="bi bi-lightbulb text-warning"></i>
+                    <h5>Keep Learning</h5>
+                    <p>Discover new things</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="feature-item">
+                    <i class="bi bi-rocket-takeoff text-success"></i>
+                    <h5>Explore More</h5>
+                    <p>Big ideas start here</p>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- EXPLORE CARDS -->
+
+<section class="section-padding" id="games">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <span class="section-label">OUR PLAYGROUND</span>
+
+            <h2 class="section-title mt-2">
+                Discover Something <span class="text-purple">Awesome!</span>
+            </h2>
+
+            <p class="section-description mx-auto" style="max-width:600px">
+                There is always something exciting waiting for you.
+                Pick your favourite and start exploring!
+            </p>
+
+        </div>
+
+        <div class="row g-4">
+
+            <!-- CARD 1 -->
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="game-card">
+
+                    <div class="game-image-wrap">
+
+                        <span class="game-badge">
+                            <i class="bi bi-controller me-1"></i>
+                            PLAY & HAVE FUN
+                        </span>
+
+                        <img
+                            src="https://images.unsplash.com/photo-1511512578047-dfb367046420?auto=format&fit=crop&w=800&q=85"
+                            alt="Gaming setup"
+                            class="game-image"
+                            loading="lazy"
+                        >
+
+                    </div>
+
+                    <div class="game-card-body">
+
+                        <div class="card-icon bg-purple">
+                            <i class="bi bi-joystick"></i>
+                        </div>
+
+                        <h4>Gaming Zone</h4>
+
+                        <p>
+                            Jump into an exciting world of interactive
+                            entertainment and discover your next
+                            favourite gaming adventure.
+                        </p>
+
+                        <a href="#" class="card-link" data-destination="game">
+                            Explore Games
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CARD 2 -->
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="game-card">
+
+                    <div class="game-image-wrap">
+
+                        <span class="game-badge" style="color:#ed8c36">
+                            <i class="bi bi-lightbulb me-1"></i>
+                            THINK & LEARN
+                        </span>
+
+                        <img
+                            src="https://images.unsplash.com/photo-1509062522246-3755977927d7?auto=format&fit=crop&w=800&q=85"
+                            alt="Creative learning environment"
+                            class="game-image"
+                            loading="lazy"
+                        >
+
+                    </div>
+
+                    <div class="game-card-body">
+
+                        <div class="card-icon bg-yellow">
+                            <i class="bi bi-cpu"></i>
+                        </div>
+
+                        <h4>Smart Technology</h4>
+
+                        <p>
+                            Discover fascinating digital technology,
+                            creative ideas and amazing ways to
+                            explore the world around you.
+                        </p>
+
+                        <a href="#" class="card-link" data-destination="technology">
+                            Explore Technology
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- CARD 3 -->
+
+            <div class="col-md-6 col-lg-4">
+
+                <div class="game-card">
+
+                    <div class="game-image-wrap">
+
+                        <span class="game-badge" style="color:#e95b91">
+                            <i class="bi bi-palette me-1"></i>
+                            CREATE & IMAGINE
+                        </span>
+
+                        <img
+                            src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=800&q=85"
+                            alt="Creative art and painting"
+                            class="game-image"
+                            loading="lazy"
+                        >
+
+                    </div>
+
+                    <div class="game-card-body">
+
+                        <div class="card-icon bg-pink">
+                            <i class="bi bi-code-slash"></i>
+                        </div>
+
+                        <h4>Creative Studio</h4>
+
+                        <p>
+                            Bring your imagination to life.
+                            Explore creativity, digital tools and
+                            exciting development possibilities.
+                        </p>
+
+                        <a href="#" class="card-link" data-destination="studio">
+                            Visit Studio
+                            <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- ABOUT SECTION -->
+
+<section class="section-padding" id="about" style="background:#fffaf2">
+
+    <div class="container">
+
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+
+                <img
+                    src="https://images.unsplash.com/photo-1593305841991-05c297ba4575?auto=format&fit=crop&w=1000&q=85"
+                    alt="Colourful creative toys"
+                    class="about-image"
+                    loading="lazy"
+                >
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <span class="section-label">A LITTLE ABOUT US</span>
+
+                <h2 class="section-title mt-3">
+                    Big Ideas Begin With <span class="text-pink">Little Adventures!</span>
+                </h2>
+
+                <p class="section-description mt-3">
+                    We believe technology should be exciting, creative
+                    and enjoyable. Our platform brings together
+                    interactive experiences and innovative digital ideas.
+                </p>
+
+                <p class="section-description">
+                    From exciting gaming experiences to modern
+                    software development, we are passionate about
+                    making digital exploration more engaging.
+                </p>
+
+                <div class="about-box mt-4">
+
+                    <h5 class="fw-bold">
+                        <i class="bi bi-stars text-warning me-2"></i>
+                        Our Little Big Mission
+                    </h5>
+
+                    <p class="mb-0 section-description">
+                        Inspire curiosity, encourage creativity
+                        and make every digital experience memorable.
+                    </p>
+
+                </div>
+
+                <a href="#contact" class="btn btn-main mt-4">
+                    Know More About Us
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- MORE FEATURES -->
+
+<section class="section-padding">
+
+    <div class="container">
+
+        <div class="text-center mb-5">
+
+            <span class="section-label">WHY EXPLORE WITH US?</span>
+
+            <h2 class="section-title mt-2">
+                More Than Just <span class="text-purple">Fun!</span>
+            </h2>
+
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="game-card p-4 text-center">
+
+                    <div class="card-icon bg-purple mx-auto">
+                        <i class="bi bi-stars"></i>
+                    </div>
+
+                    <h5 class="fw-bold">Creative Ideas</h5>
+
+                    <p class="section-description small">
+                        Explore new ideas and let your imagination grow.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="game-card p-4 text-center">
+
+                    <div class="card-icon bg-yellow mx-auto">
+                        <i class="bi bi-lightbulb"></i>
+                    </div>
+
+                    <h5 class="fw-bold">Smart Learning</h5>
+
+                    <p class="section-description small">
+                        Discover interesting concepts in an engaging way.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="game-card p-4 text-center">
+
+                    <div class="card-icon bg-green mx-auto">
+                        <i class="bi bi-heart"></i>
+                    </div>
+
+                    <h5 class="fw-bold">Friendly Experience</h5>
+
+                    <p class="section-description small">
+                        Enjoy an approachable and colourful platform.
+                    </p>
+
+                </div>
+
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+
+                <div class="game-card p-4 text-center">
+
+                    <div class="card-icon bg-blue mx-auto">
+                        <i class="bi bi-rocket-takeoff"></i>
+                    </div>
+
+                    <h5 class="fw-bold">Endless Discovery</h5>
+
+                    <p class="section-description small">
+                        There is always something new to explore.
+                    </p>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- CTA SECTION -->
+
+<section class="section-padding pt-0" id="contact">
+
+    <div class="container">
+
+        <div class="cta-section text-center">
+
+            <div style="font-size:55px">
+                <i class="bi bi-balloon-heart"></i>
+            </div>
+
+            <h2 class="display-5 mt-3">
+                Ready for a Little Adventure?
+            </h2>
+
+            <p class="mt-3 mb-4">
+                Your next exciting experience is just one click away.
+                Come on, let's explore!
+            </p>
+
+            <a href="#" id="ctaPlay" class="btn btn-white btn-lg">
+                <i class="bi bi-play-fill me-2"></i>
+                Let's Play!
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+<!-- FOOTER -->
+
+<footer>
+
+    <div class="container">
+
+        <div class="row g-4">
+
+            <div class="col-lg-5">
+
+                <a class="navbar-brand text-white" href="#home">
+                    <span class="brand-icon">
+                        <i class="bi bi-controller"></i>
+                    </span>
+                    PixelForge.
+                </a>
+
+                <p class="mt-3" style="max-width:340px">
+                    Making digital adventures colourful, creative
+                    and exciting. Explore, imagine and discover
+                    something awesome every day!
+                </p>
+
+                <div class="footer-social mt-3">
+
+                    <a href="#" aria-label="Facebook">
+                        <i class="bi bi-facebook"></i>
+                    </a>
+
+                    <a href="#" aria-label="Instagram">
+                        <i class="bi bi-instagram"></i>
+                    </a>
+
+                    <a href="#" aria-label="YouTube">
+                        <i class="bi bi-youtube"></i>
+                    </a>
+
+                </div>
+
+            </div>
+
+            <div class="col-6 col-lg-2">
+
+                <h6>Quick Links</h6>
+
+                <p><a href="#home">Home</a></p>
+                <p><a href="#games">Explore Games</a></p>
+                <p><a href="#about">About Us</a></p>
+                <p><a href="#contact">Contact</a></p>
+
+            </div>
+
+            <div class="col-6 col-lg-2">
+
+                <h6>Discover</h6>
+
+                <p><a href="#" data-destination="game">Gaming Zone</a></p>
+                <p><a href="#" data-destination="technology">Technology</a></p>
+                <p><a href="#" data-destination="studio">Creative Studio</a></p>
+
+            </div>
+
+            <div class="col-lg-3">
+
+                <h6>Let's Connect!</h6>
+
+                <p>
+                    Have something exciting to share?
+                    We'd love to hear from you.
+                </p>
+
+                <a href="#contact" class="btn btn-outline-light btn-sm rounded-3 px-3">
+                    Get in Touch
+                </a>
+
+            </div>
+
+        </div>
+
+        <hr style="border-color:#514b70; margin:35px 0 20px">
+
+        <div class="d-flex flex-wrap justify-content-between gap-2">
+
+            <p class="mb-0">
+                &copy; <span id="currentYear"></span> PixelForge. All rights reserved.
+            </p>
+
+            <p class="mb-0">
+                Made with <i class="bi bi-heart-fill text-danger"></i> and imagination.
+            </p>
+
+        </div>
+
+    </div>
+
+</footer>
+
+<!-- BOOTSTRAP JS -->
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- CENTRALIZED URL CONFIGURATION -->
+
+<script>
+
+const SITE_CONFIG = {
+    links: {
+        home: "#home",
+        game: "https://game.jayadistributors.info/game/",
+        technology: "https://game.jayadistributors.info/game/",
+        studio: "https://game.jayadistributors.info/game/"
+    }
+};
+
+// Navbar brand
+document.getElementById("brandLink").href = SITE_CONFIG.links.home;
+
+// All Play Now buttons
+["navPlay", "heroPlay", "ctaPlay"].forEach(id => {
+    document.getElementById(id).href = SITE_CONFIG.links.game;
+});
+
+// Feature cards and footer links
+document.querySelectorAll("[data-destination]").forEach(link => {
+
+    const destination = link.dataset.destination;
+
+    if (SITE_CONFIG.links[destination]) {
+        link.href = SITE_CONFIG.links[destination];
+    }
+
+});
+
+// Dynamic copyright year
+document.getElementById("currentYear").textContent =
+    new Date().getFullYear();
+
+</script>
+
+</body>
+</html>

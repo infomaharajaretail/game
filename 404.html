@@ -1,0 +1,462 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#F0EBFF">
+
+    <title>404 - Page Not Found | PixelForge</title>
+
+    <!-- Bootstrap 5.2.3 -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css" rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700;800;900;1000&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --purple: #7654ee;
+            --purple-dark: #5e3bd5;
+            --pink: #ff719b;
+            --yellow: #ffcb55;
+            --dark: #292448;
+            --muted: #77748c;
+            --lavender: #f0ebff;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            font-family: 'Nunito', sans-serif;
+            color: var(--dark);
+            background: #fffaf2;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            background: #f0ebff;
+            padding: 15px 0;
+            border-bottom: 2px solid #e4daff;
+        }
+
+        .navbar-brand {
+            color: #49358d;
+            font-size: 25px;
+            font-weight: 1000;
+        }
+
+        .brand-icon {
+            width: 42px;
+            height: 42px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: var(--purple);
+            color: white;
+            border-radius: 14px;
+            margin-right: 7px;
+        }
+
+        .btn-main {
+            background: var(--purple);
+            color: white;
+            border: 0;
+            border-radius: 13px;
+            padding: 12px 25px;
+            font-weight: 900;
+            transition: .25s;
+        }
+
+        .btn-main:hover {
+            background: var(--purple-dark);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        /* ERROR CONTENT */
+
+        .error-section {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 65px 15px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .error-content {
+            max-width: 700px;
+            text-align: center;
+            position: relative;
+            z-index: 2;
+        }
+
+        .error-illustration {
+            position: relative;
+            width: 240px;
+            height: 210px;
+            margin: 0 auto 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .error-circle {
+            width: 190px;
+            height: 190px;
+            background: #eee8ff;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+        }
+
+        .error-circle i {
+            font-size: 100px;
+            color: var(--purple);
+        }
+
+        .floating-star {
+            position: absolute;
+            font-size: 30px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        .star-one {
+            top: 0;
+            left: 0;
+            color: var(--yellow);
+        }
+
+        .star-two {
+            top: 20px;
+            right: 0;
+            color: var(--pink);
+            animation-delay: .5s;
+        }
+
+        .star-three {
+            bottom: 0;
+            left: 20px;
+            color: #55cba0;
+            animation-delay: 1s;
+        }
+
+        @keyframes float {
+            0%, 100% {
+                transform: translateY(0) rotate(0deg);
+            }
+            50% {
+                transform: translateY(-12px) rotate(12deg);
+            }
+        }
+
+        .error-number {
+            font-size: clamp(85px, 15vw, 135px);
+            font-weight: 1000;
+            line-height: 1;
+            letter-spacing: -8px;
+            color: var(--purple);
+            margin: 10px 0;
+        }
+
+        .error-number span {
+            color: var(--pink);
+        }
+
+        .error-title {
+            font-size: clamp(27px, 4vw, 39px);
+            font-weight: 1000;
+            margin: 20px 0 12px;
+        }
+
+        .error-description {
+            font-size: 16px;
+            line-height: 1.9;
+            color: var(--muted);
+            font-weight: 600;
+            max-width: 490px;
+            margin: 0 auto;
+        }
+
+        .error-buttons {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn-home {
+            background: var(--purple);
+            color: white;
+            border-radius: 14px;
+            padding: 14px 27px;
+            font-weight: 900;
+            border: 2px solid var(--purple);
+            transition: .25s;
+        }
+
+        .btn-home:hover {
+            background: var(--purple-dark);
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .btn-back {
+            background: white;
+            color: var(--dark);
+            border: 2px solid #e7e1f4;
+            border-radius: 14px;
+            padding: 14px 27px;
+            font-weight: 900;
+            transition: .25s;
+        }
+
+        .btn-back:hover {
+            border-color: var(--pink);
+            color: var(--pink);
+            transform: translateY(-3px);
+        }
+
+        /* DECORATIONS */
+
+        .decoration {
+            position: absolute;
+            border-radius: 50%;
+            opacity: .6;
+        }
+
+        .decoration.one {
+            width: 230px;
+            height: 230px;
+            background: #ffe6ef;
+            top: -120px;
+            left: -80px;
+        }
+
+        .decoration.two {
+            width: 260px;
+            height: 260px;
+            background: #e6e0ff;
+            bottom: -140px;
+            right: -90px;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: #292448;
+            padding: 20px 15px;
+            text-align: center;
+        }
+
+        footer p {
+            color: #c1bdd5;
+            font-size: 13px;
+            font-weight: 600;
+            margin: 0;
+        }
+
+        footer i {
+            color: var(--pink);
+        }
+
+        @media(max-width: 576px) {
+            .error-section {
+                padding: 45px 15px;
+            }
+
+            .error-illustration {
+                transform: scale(.85);
+                margin-bottom: 0;
+            }
+
+            .error-number {
+                letter-spacing: -5px;
+            }
+
+            .error-description {
+                font-size: 14px;
+            }
+
+            .error-buttons a {
+                width: 100%;
+            }
+        }
+
+        @media(prefers-reduced-motion: reduce) {
+            *, *::before, *::after {
+                animation-duration: .01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: .01ms !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- NAVBAR -->
+
+    <nav class="navbar">
+        <div class="container">
+
+            <a class="navbar-brand" href="/" id="brandLink">
+                <span class="brand-icon">
+                    <i class="bi bi-controller"></i>
+                </span>
+                PixelForge<span style="color:#7654ee">.</span>
+            </a>
+
+            <a href="/" class="btn-main" id="navHome">
+                <i class="bi bi-house-fill me-1"></i>
+                Home
+            </a>
+
+        </div>
+    </nav>
+
+    <!-- 404 CONTENT -->
+
+    <main class="error-section">
+
+        <div class="decoration one"></div>
+        <div class="decoration two"></div>
+
+        <div class="error-content">
+
+            <!-- Illustration -->
+
+            <div class="error-illustration">
+
+                <span class="floating-star star-one">
+                    <i class="bi bi-stars"></i>
+                </span>
+
+                <span class="floating-star star-two">
+                    <i class="bi bi-balloon-heart-fill"></i>
+                </span>
+
+                <span class="floating-star star-three">
+                    <i class="bi bi-sparkle"></i>
+                </span>
+
+                <div class="error-circle">
+                    <i class="bi bi-emoji-dizzy-fill"></i>
+                </div>
+
+            </div>
+
+            <!-- Error Number -->
+
+            <div class="error-number">
+                4<span>0</span>4
+            </div>
+
+            <!-- Message -->
+
+            <h1 class="error-title">
+                Oops! Lost in Space?
+            </h1>
+
+            <p class="error-description">
+                Looks like this page went on a little adventure
+                and couldn't find its way back!
+                Don't worry, there are plenty of exciting
+                things waiting for you on our homepage.
+            </p>
+
+            <!-- Buttons -->
+
+            <div class="error-buttons">
+
+                <a href="/" id="homeButton" class="btn-home">
+                    <i class="bi bi-house-fill me-2"></i>
+                    Back to Home
+                </a>
+
+                <a href="#" class="btn-back" onclick="goBack(event)">
+                    <i class="bi bi-arrow-left me-2"></i>
+                    Go Back
+                </a>
+
+            </div>
+
+            <p class="mt-4 small fw-bold" style="color:#aaa4bf">
+                <i class="bi bi-stars text-warning me-1"></i>
+                Keep exploring. Your next adventure awaits!
+            </p>
+
+        </div>
+
+    </main>
+
+    <!-- FOOTER -->
+
+    <footer>
+        <p>
+            &copy; <span id="currentYear"></span> PixelForge.
+            Made with <i class="bi bi-heart-fill"></i> and imagination.
+        </p>
+    </footer>
+
+    <!-- JAVASCRIPT -->
+
+    <script>
+
+        // Centralized URL Configuration
+
+        const SITE_CONFIG = {
+            links: {
+                home: "/",
+                game: "https://game.jayadistributors.info/game/",
+                technology: "https://game.jayadistributors.info/game/",
+                studio: "https://game.jayadistributors.info/game/"
+            }
+        };
+
+        // Home links
+
+        document.getElementById("brandLink").href = SITE_CONFIG.links.home;
+        document.getElementById("navHome").href = SITE_CONFIG.links.home;
+        document.getElementById("homeButton").href = SITE_CONFIG.links.home;
+
+        // Go Back functionality
+
+        function goBack(event) {
+            event.preventDefault();
+
+            if (window.history.length > 1) {
+                window.history.back();
+            } else {
+                window.location.href = SITE_CONFIG.links.home;
+            }
+        }
+
+        // Dynamic copyright year
+
+        document.getElementById("currentYear").textContent =
+            new Date().getFullYear();
+
+    </script>
+
+</body>
+</html>
