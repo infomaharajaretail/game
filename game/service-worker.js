@@ -1,88 +1,14 @@
-
-const CACHE_NAME = "little-lines-v1";
-
-const APP_FILES = [
-  "/game/",
-  "/game/index.html",
-  "/game/manifest.json",
-  "/game/css/style.css",
-  "/game/js/app.js",
-  "/game/js/audio.js",
-  "/game/js/lessons.js",
-
-  "/game/assets/audio/back.mp3",
-  "/game/assets/audio/clear.mp3",
-  "/game/assets/audio/click.mp3",
-  "/game/assets/audio/music.wav",
-  "/game/assets/audio/stars.mp3",
-  "/game/assets/audio/success.mp3",
-  "/game/assets/audio/voice-fantastic.mp3",
-  "/game/assets/audio/voice-great-job.mp3",
-  "/game/assets/audio/voice-keep-going.mp3",
-  "/game/assets/audio/voice-wonderful.mp3",
-
-  "/game/assets/icons/icon-192.png",
-  "/game/assets/icons/icon-512.png"
-];
-
-// Install application and cache files
-self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll(APP_FILES))
-      .then(() => self.skipWaiting())
-  );
-});
-
-// Activate new version
-self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys =>
-      Promise.all(
-        keys
-          .filter(key => key !== CACHE_NAME)
-          .map(key => caches.delete(key))
-      )
-    ).then(() => self.clients.claim())
-  );
-});
-
-// Network first, cache fallback
-self.addEventListener("fetch", event => {
-  const request = event.request;
-
-  if (request.method !== "GET") return;
-
-  const url = new URL(request.url);
-
-  if (url.origin !== self.location.origin) return;
-
-  if (!url.pathname.startsWith("/game/")) return;
-
-  event.respondWith(
-    fetch(request)
-      .then(response => {
-        if (response.ok) {
-          const copy = response.clone();
-
-          caches.open(CACHE_NAME)
-            .then(cache => cache.put(request, copy));
-        }
-
-        return response;
-      })
-      .catch(async () => {
-        const cached = await caches.match(request);
-
-        if (cached) return cached;
-
-        if (request.mode === "navigate") {
-          return caches.match("/game/index.html");
-        }
-
-        return new Response("Offline - file not cached", {
-          status: 503
-        });
-      })
-  );
+const CACHE = "little-hands-v4-20261207";
+const scope = new URL("./", self.location.href);
+const files = ["index.html", "support.html", "manifest.json", "css/style.css", "js/config.js", "js/audio.js", "js/lessons.js", "js/app.js", "js/support.js", "js/offline.js", "assets/icons/hand.svg", "assets/audio/music.wav", "assets/audio/back.mp3", "assets/audio/clear.mp3", "assets/audio/click.mp3", "assets/audio/stars.mp3", "assets/audio/success.mp3", "assets/audio/voice-fantastic.mp3", "assets/audio/voice-great-job.mp3", "assets/audio/voice-keep-going.mp3", "assets/audio/voice-wonderful.mp3",  "assets/icons/icon-192.png",
+"assets/icons/icon-512.png"];
+self.addEventListener("install", (event) => event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(files.map((f) => new URL(f, scope).href))).then(() => self.skipWaiting())));
+self.addEventListener("activate", (event) => event.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((key) => (key.startsWith("little-hands-") || key.startsWith("little-lines-")) && key !== CACHE).map((key) => caches.delete(key)))).then(() => self.clients.claim())));
+self.addEventListener("fetch", (event) => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== "GET" || url.origin !== scope.origin || !url.pathname.startsWith(scope.pathname)) return;
+  event.respondWith(fetch(event.request).then((response) => {
+    if (response.ok) { const copy = response.clone(); event.waitUntil(caches.open(CACHE).then((cache) => cache.put(event.request, copy))); }
+    return response;
+  }).catch(async () => (await caches.match(event.request)) || (event.request.mode === "navigate" ? await caches.match(new URL("index.html", scope).href) : new Response("Offline", { status: 503 }))));
 });

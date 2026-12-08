@@ -25,9 +25,9 @@
   const Progress = {
     key: "littleHandsProgress",
     data: {},
-    load() { try { this.data = JSON.parse(localStorage.getItem(this.key)) || {}; } catch (e) { this.data = {}; } },
+    load() { try { this.data = window.LittleHandsConfig.migrateProgress(JSON.parse(localStorage.getItem(this.key)), LITTLE_HANDS_LANGUAGES); } catch (e) { this.data = {}; } this.save(); },
     save() { try { localStorage.setItem(this.key, JSON.stringify(this.data)); } catch (e) { /* file:// may block storage – fine */ } },
-    lang(code) { return (this.data[code] = this.data[code] || { done: {}, last: 0 }); },
+    lang(code) { return (this.data[code] = this.data[code] || { done: {}, last: null }); },
     markDone(code, idx) { const l = this.lang(code); const isNew = !l.done[idx]; l.done[idx] = true; this.save(); return isNew; },
     stars(code) { return Object.keys(this.lang(code).done).length; },
     totalStars() { return LITTLE_HANDS_LANGUAGES.reduce((s, L) => s + this.stars(L.code), 0); },
@@ -35,7 +35,7 @@
   };
 
   /* ---------------- App state ---------------- */
-  const State = { language: null, index: 0, showDirections: true };
+  const State = { language: null, category: null, index: 0, showDirections: true, colour: "purple" };
   const lesson = () => State.language.lessons[State.index];
 
   /* ---------------- Home screen ---------------- */
@@ -58,7 +58,7 @@
         btn.innerHTML =
           '<span class="glyph" style="font-family:' + L.fontFamily.replace(/"/g, "'") + '">' + L.sample + "</span>" +
           '<span class="native" style="font-family:' + L.fontFamily.replace(/"/g, "'") + '">' + L.nativeLabel + "</span>" +
-          '<span class="name">' + L.name + "</span>" +
+          '<span class="name">' + L.icon + ' ' + L.name + "</span>" +
           '<div class="stars-mini">⭐ ' + Progress.stars(L.code) + " / " + L.lessons.length + "</div>";
         btn.addEventListener("click", () => App.openLanguage(L.code));
         col.appendChild(btn);
@@ -83,9 +83,12 @@
       const guide = $("layer-guide");
       if (L.placeholder || !L.strokes.length) {
         // Faint reference glyph only – NOT used as writing instructions.
-        const t = el("text", { x: 50, y: 52, "text-anchor": "middle", "dominant-baseline": "central", class: "ref-glyph", "font-size": 62 }, guide);
+        const t = el("text", { x: 50, y: 50, "text-anchor": "middle", "dominant-baseline": "central", class: "ref-glyph", "font-size": 56 }, guide);
         t.style.fontFamily = State.language.fontFamily;
         t.textContent = L.letter;
+        // Native conjuncts/signs vary in width; fit their actual rendered bounds.
+        const fit = () => { if (!t.isConnected) return; const box = t.getBBox(); if (box.width > 84 || box.height > 76) t.setAttribute("font-size", 56 * Math.min(84 / box.width, 76 / box.height)); };
+        fit(); if (document.fonts) document.fonts.ready.then(fit);
         return;
       }
       L.strokes.forEach((s) => el("path", { d: s.path, class: "guide-bg" }, guide));
@@ -153,7 +156,7 @@
     },
     ctm: null,
     toSvg(e) {
-      if (!this.ctm) this.ctm = Board.svg.getScreenCTM().inverse();
+      if (!this.ctm) { const matrix = Board.svg.getScreenCTM(); if (!matrix) return { x: 0, y: 0 }; this.ctm = matrix.inverse(); }
       const pt = Board.svg.createSVGPoint();
       pt.x = e.clientX; pt.y = e.clientY;
       return pt.matrixTransform(this.ctm);
@@ -169,14 +172,15 @@
       Coach.stopHand();
       const p = this.toSvg(e);
       const d = `M${p.x.toFixed(1)} ${p.y.toFixed(1)} L${(p.x + 0.01).toFixed(2)} ${p.y.toFixed(1)}`;
-      const path = el("path", { d, class: "ink" }, $("layer-ink"));
+      const path = el("path", { d, class: "ink ink-" + State.colour }, $("layer-ink"));
       this.active.set(e.pointerId, { path, d, last: p, type: e.pointerType });
       this.cover(p);
     },
     move(e) {
       const s = this.active.get(e.pointerId);
       if (!s) return;
-      const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+      const coalesced = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+      const events = coalesced.length ? coalesced : [e];
       events.forEach((ev) => {
         const p = this.toSvg(ev);
         const dist = Math.hypot(p.x - s.last.x, p.y - s.last.y);
@@ -211,7 +215,7 @@
         this.samples.forEach((_, i) => Board.guidePaths[i].classList.toggle("done", this.strokeDone(i)));
         finished = this.samples.every((_, i) => this.strokeDone(i));
       }
-      if (finished) { this.completed = true; setTimeout(() => Celebrate.show(), 350); }
+      if (finished) { this.completed = true; const id = lesson().id; clearTimeout(Celebrate.timer); Celebrate.timer = setTimeout(() => { if (Tracer.completed && lesson().id === id && $("learn-screen").classList.contains("active")) Celebrate.show(); }, 350); }
       else if (Math.random() < 0.35) { Coach.say(pick(State.language.ui.praise)); Sound.speak(); }
     }
   };
@@ -283,11 +287,11 @@
       if (idx >= 0) { const dot = document.querySelectorAll("#layer-guide .start-dot")[idx]; if (dot) dot.classList.add("nudge"); }
       const mySeq = ++this.seq;
       const fallback = this.local(Lang, idx);
-      fetch("/api/hint", {
+      (location.hostname.endsWith("lovable.app") || location.hostname === "localhost" ? fetch("/api/hint", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ language: Lang.name, letter: L.letter, word: L.word, strokeNumber: idx + 1, strokeCount: Tracer.samples.length, free: free })
-      })
-        .then((r) => (r.ok ? r.json() : null))
+      }) : Promise.resolve(null))
+        .then((r) => (r && r.ok ? r.json() : null))
         .catch(() => null) // offline or GitHub Pages: no hint service
         .then((res) => {
           if (mySeq !== this.seq || Tracer.completed) return; // child started drawing again
@@ -304,7 +308,7 @@
   const Celebrate = {
     show() {
       const ui = State.language.ui;
-      const isNew = Progress.markDone(State.language.code, State.index);
+      const isNew = Progress.markDone(State.language.code, lesson().id);
       $("celebrate-title").textContent = pick(ui.praise);
       $("celebrate-sub").textContent = ui.done + " " + ui.another;
       $("celebrate").hidden = false;
@@ -315,7 +319,7 @@
       if (isNew) { const sc = document.querySelector(".star-counter"); sc.classList.remove("bump"); void sc.offsetWidth; sc.classList.add("bump"); }
       Lesson.updateHeader();
     },
-    hide() { $("celebrate").hidden = true; $("confetti").innerHTML = ""; },
+    hide() { clearTimeout(this.timer); $("celebrate").hidden = true; $("confetti").innerHTML = ""; },
     confetti() {
       const box = $("confetti"); box.innerHTML = "";
       const bits = ["⭐", "🌟", "✨", "🎈", "💖", "🎉"];
@@ -334,6 +338,7 @@
   const Lesson = {
     render() {
       const Lang = State.language, L = lesson();
+      Celebrate.hide(); Sound.stopPronunciation(); $("colour-palette").hidden = true; $("btn-colour").setAttribute("aria-expanded", "false"); $("pronunciation-status").textContent = "";
       const font = Lang.fontFamily;
       document.documentElement.lang = Lang.code;
       $("big-letter").textContent = L.letter; $("big-letter").style.fontFamily = font;
@@ -344,7 +349,7 @@
         const f = document.createElement("span"); f.className = "first"; f.textContent = L.word[0];
         wt.append(f, L.word.slice(1));
       } else wt.textContent = L.word;
-      $("word-meaning").textContent = L.meaning !== L.word ? "(" + L.meaning + ")" : "";
+      $("word-meaning").textContent = (L.exampleMode === "family" ? "Family word · " : "") + (L.meaning !== L.word ? L.meaning : "");
       const free = L.placeholder || !L.strokes.length;
       $("instructions-text").textContent = free ? Lang.ui.freeDraw : Lang.ui.instructions;
       $("instructions-text").style.fontFamily = font;
@@ -353,25 +358,28 @@
       Board.render(L);
       Tracer.reset();
       Coach.say(pick(Lang.ui.praise.slice(2)) );
-      $("btn-prev").disabled = State.index === 0;
+      $("btn-prev").disabled = State.category.lessonIds.indexOf(L.id) === 0;
       $("btn-replay").disabled = free; $("btn-arrows").disabled = free;
-      Progress.setLast(Lang.code, State.index);
+      Progress.setLast(Lang.code, L.id);
       this.updateHeader();
       Coach.scheduleDemo();
       Hints.startLesson();
+      Sound.pronounce(Lang, L);
     },
     updateHeader() {
-      const Lang = State.language, total = Lang.lessons.length;
+      const Lang = State.language, total = State.category.lessonIds.length;
       $("lang-badge").textContent = Lang.nativeLabel;
-      $("lesson-label").textContent = "Lesson " + (State.index + 1) + " / " + total;
-      const pct = Math.round((Progress.stars(Lang.code) / total) * 100);
+      $("lesson-label").textContent = "Lesson " + (State.category.lessonIds.indexOf(lesson().id) + 1) + " / " + total;
+      const done = State.category.lessonIds.filter((id) => Progress.lang(Lang.code).done[id]).length;
+      const pct = Math.round((done / total) * 100);
       $("progress-bar").style.width = pct + "%";
       $("progress-bar").setAttribute("aria-valuenow", pct);
       $("star-count").textContent = Progress.stars(Lang.code);
     },
     go(delta) {
-      const n = State.language.lessons.length;
-      State.index = (State.index + delta + n) % n;
+      const ids = State.category.lessonIds, n = ids.length;
+      const id = ids[(ids.indexOf(lesson().id) + delta + n) % n];
+      State.index = State.language.lessons.findIndex((l) => l.id === id);
       Coach.stopHand();
       this.render();
     }
@@ -385,15 +393,63 @@
     },
     openLanguage(code) {
       State.language = LITTLE_HANDS_LANGUAGES.find((l) => l.code === code);
-      State.index = Progress.lang(code).last || 0;
-      if (State.index >= State.language.lessons.length) State.index = 0;
-      this.show("learn-screen");
-      Lesson.render();
-      $("btn-home").focus();
+      if (!State.language) return;
+      this.leaveLesson();
+      $("category-heading").textContent = State.language.nativeLabel;
+      $("category-heading").style.fontFamily = State.language.fontFamily;
+      const wrap = $("category-cards"); wrap.innerHTML = "";
+      State.language.categories.forEach((category) => {
+        const b = document.createElement("button"); b.className = "selection-card theme-" + State.language.theme;
+        const title = document.createElement("strong"); title.textContent = category.name; title.style.fontFamily = State.language.fontFamily;
+        const subtitle = document.createElement("span"); subtitle.textContent = category.english;
+        const count = document.createElement("small"); count.textContent = category.lessonIds.length + " characters";
+        b.append(title, subtitle, count); b.onclick = () => this.openCategory(category.id); wrap.append(b);
+      });
+      this.show("category-screen"); $("category-back").focus();
     },
-    goHome() { Hints.cancel(); Coach.stopHand(); Celebrate.hide(); document.documentElement.lang = "en"; Home.render(); this.show("home-screen"); },
+    openCategory(id) {
+      const c = State.language.categories.find((category) => category.id === id); if (!c) return;
+      if (c.language) { State.language = LITTLE_HANDS_LANGUAGES.find((l) => l.code === c.language); return this.openCategory("numbers"); }
+      State.category = c; this.leaveLesson();
+      $("letters-heading").textContent = c.name; $("letters-heading").style.fontFamily = State.language.fontFamily;
+      $("letters-count").textContent = c.lessonIds.length + " characters";
+      const wrap = $("letter-grid"); wrap.innerHTML = "";
+      const groups = c.families || [{ label: "", lessonIds: c.lessonIds }];
+      groups.forEach((group) => {
+        if (group.label) { const h = document.createElement("h3"); h.className = "family-heading"; h.textContent = group.label; h.style.fontFamily = State.language.fontFamily; wrap.append(h); }
+        group.lessonIds.forEach((lessonId) => {
+          const l = State.language.lessons.find((item) => item.id === lessonId);
+          const b = document.createElement("button"); b.className = "letter-tile"; b.style.fontFamily = State.language.fontFamily;
+          b.textContent = l.letter; b.setAttribute("aria-label", "Practise " + l.letter); b.dataset.lessonId = l.id;
+          if (Progress.lang(State.language.code).done[l.id]) { const star = document.createElement("span"); star.className = "tile-star"; star.textContent = "⭐"; b.append(star); }
+          b.onclick = () => this.openLesson(l.id); wrap.append(b);
+        });
+      }); this.show("letters-screen"); $("letters-back").focus();
+    },
+    openLesson(id) {
+      State.index = State.language.lessons.findIndex((l) => l.id === id); if (State.index < 0) return;
+      this.show("learn-screen"); Lesson.render(); $("btn-letters").focus();
+    },
+    leaveLesson() { Hints.cancel(); Coach.stopHand(); Celebrate.hide(); Sound.stopPronunciation(); Tracer.active.clear(); },
+    goHome() { this.leaveLesson(); document.documentElement.lang = "en"; Home.render(); this.show("home-screen"); },
+    colours() {
+      try { const saved = localStorage.getItem("littleHandsColour"); if (window.LittleHandsConfig.colours.includes(saved)) State.colour = saved; } catch (e) { /* storage optional */ }
+      window.LittleHandsConfig.colours.forEach((colour) => {
+        const b = document.createElement("button"); b.className = "colour-swatch ink-choice-" + colour; b.title = colour; b.setAttribute("aria-label", colour + " drawing colour");
+        b.setAttribute("aria-pressed", String(State.colour === colour));
+        b.onclick = () => { State.colour = colour; try { localStorage.setItem("littleHandsColour", colour); } catch (e) { /* optional */ }
+          $("colour-palette").querySelectorAll("button").forEach((btn) => btn.setAttribute("aria-pressed", String(btn === b)));
+          $("colour-palette").hidden = true; $("btn-colour").setAttribute("aria-expanded", "false"); };
+        $("colour-palette").append(b);
+      });
+    },
     bindControls() {
       $("btn-home").onclick = () => this.goHome();
+      $("btn-letters").onclick = () => this.openCategory(State.category.id);
+      $("category-back").onclick = () => this.goHome();
+      $("letters-back").onclick = () => this.openLanguage(State.language.code);
+      $("btn-pronounce").onclick = () => Sound.pronounce(State.language, lesson());
+      $("btn-colour").onclick = () => { const palette = $("colour-palette"); palette.hidden = !palette.hidden; $("btn-colour").setAttribute("aria-expanded", String(!palette.hidden)); };
       $("btn-prev").onclick = () => { Sound.play("back"); Lesson.go(-1); };
       $("btn-next").onclick = () => { Sound.play("click"); Lesson.go(1); };
       $("btn-clear").onclick = () => { Sound.play("clear"); $("layer-ink").innerHTML = ""; Tracer.reset(); Hints.startLesson(); Board.guidePaths.forEach((p) => p.classList.remove("done")); Coach.say(State.language.ui.praise[2]); };
@@ -421,6 +477,7 @@
       Board.init();
       Tracer.init();
       this.bindControls();
+      this.colours();
       Hints.load();
       Home.render();
     }

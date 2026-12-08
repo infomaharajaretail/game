@@ -10,14 +10,14 @@
   const SFX = { success: "success.mp3", click: "click.mp3", back: "back.mp3", clear: "clear.mp3", stars: "stars.mp3" };
   const VOICES = ["voice-great-job.mp3", "voice-wonderful.mp3", "voice-keep-going.mp3", "voice-fantastic.mp3"];
   const VOICE_GAP_MS = 25000; // the owl speaks at most once every 25 s
-  const DEFAULTS = { music: false, musicVol: 35, sfx: true, sfxVol: 60, voice: true, autoDemo: true };
+  const DEFAULTS = window.LittleHandsConfig.defaults;
 
   const Sound = {
     key: "littleHandsSound",
     s: Object.assign({}, DEFAULTS),
-    unlocked: false, music: null, lastVoice: 0, cache: {},
+    unlocked: false, music: null, lastVoice: 0, cache: {}, utterance: null, pronunciationClip: null, speechSequence: 0,
     load() {
-      try { Object.assign(this.s, JSON.parse(localStorage.getItem(this.key)) || {}); } catch (e) { /* fine */ }
+      try { this.s = window.LittleHandsConfig.preferences(JSON.parse(localStorage.getItem(this.key))); } catch (e) { /* fine */ }
     },
     save() { try { localStorage.setItem(this.key, JSON.stringify(this.s)); } catch (e) { /* file:// */ } },
     get autoDemo() { return !!this.s.autoDemo; },
@@ -43,7 +43,7 @@
     },
     /** Short spoken encouragement, rate-limited. which: index or undefined for random. */
     speak(which) {
-      if (!this.unlocked || !this.s.voice || Date.now() - this.lastVoice < VOICE_GAP_MS) return false;
+      if (this.utterance || this.pronunciationClip || !this.unlocked || !this.s.voice || Date.now() - this.lastVoice < VOICE_GAP_MS) return false;
       this.lastVoice = Date.now();
       const file = VOICES[which != null ? which : Math.floor(Math.random() * VOICES.length)];
       const a = this.clip(file);
@@ -51,6 +51,46 @@
       try { a.currentTime = 0; } catch (e) { /* */ }
       const p = a.play(); if (p) p.catch(() => {});
       return true;
+    },
+
+    stopPronunciation() {
+      this.speechSequence++;
+      if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+      if (this.pronunciationClip) this.pronunciationClip.pause();
+      this.pronunciationClip = null; this.utterance = null;
+    },
+    pronounce(lang, lesson) {
+      this.stopPronunciation();
+      if (!this.unlocked || !this.s.pronunciation) return false;
+      // Owl clips and lesson speech never overlap.
+      VOICES.forEach((file) => { if (this.cache[file]) this.cache[file].pause(); });
+      const status = document.getElementById("pronunciation-status");
+      const fallback = () => {
+        if (!lesson.audio) { if (status) status.textContent = "A " + lang.name + " voice is not available on this device."; return false; }
+        const a = this.pronunciationClip = this.clip(lesson.audio);
+        a.volume = this.s.pronunciationVol / 100;
+        a.onended = () => { this.pronunciationClip = null; };
+        a.onerror = () => { this.pronunciationClip = null; if (status) status.textContent = "Pronunciation audio is unavailable."; };
+        a.play().catch(() => { this.pronunciationClip = null; }); return true;
+      };
+      const run = () => {
+        if (!("speechSynthesis" in window) || !("SpeechSynthesisUtterance" in window)) return fallback();
+        const voices = speechSynthesis.getVoices();
+        const voice = voices.find((v) => v.lang.toLowerCase() === lang.locale.toLowerCase()) || voices.find((v) => v.lang.split("-")[0] === lang.locale.split("-")[0]);
+        if (!voice) return fallback(); // Never read an Indian script in an unrelated voice.
+        const u = this.utterance = new SpeechSynthesisUtterance(lesson.pronunciation);
+        u.voice = voice; u.lang = lang.locale; u.volume = this.s.pronunciationVol / 100; u.rate = 0.8;
+        u.onend = () => { if (this.utterance === u) this.utterance = null; };
+        u.onerror = () => { if (this.utterance === u) { this.utterance = null; fallback(); } };
+        if (status) status.textContent = "";
+        speechSynthesis.speak(u); return true;
+      };
+      if ("speechSynthesis" in window && !speechSynthesis.getVoices().length) {
+        const seq = this.speechSequence;
+        const loaded = () => { clearTimeout(timer); speechSynthesis.removeEventListener("voiceschanged", loaded); if (seq === this.speechSequence) run(); };
+        const timer = setTimeout(loaded, 1200); speechSynthesis.addEventListener("voiceschanged", loaded); return true;
+      }
+      return run();
     },
 
     /* ---- Background music: Web Audio loop is gapless; <audio loop> as fallback ---- */
@@ -96,6 +136,7 @@
       this.s[k] = v; this.save();
       if (k === "music") v ? this.startMusic() : this.stopMusic();
       if (k === "musicVol") this.musicVolume();
+      if (k === "pronunciation" && !v) this.stopPronunciation();
     }
   };
 
@@ -116,6 +157,7 @@
       bind("set-music", "music", true); bind("set-music-vol", "musicVol");
       bind("set-sfx", "sfx", true); bind("set-sfx-vol", "sfxVol");
       bind("set-voice", "voice", true); bind("set-demo", "autoDemo", true);
+      bind("set-pronunciation", "pronunciation", true); bind("set-pronunciation-vol", "pronunciationVol");
       document.querySelectorAll("[data-open-settings]").forEach((b) => b.addEventListener("click", () => this.open(b)));
       $("btn-settings-close").addEventListener("click", () => this.close());
       $("settings").addEventListener("click", (e) => { if (e.target.id === "settings") this.close(); });
@@ -125,6 +167,7 @@
     sync() {
       document.getElementById("set-music-vol").disabled = !Sound.s.music;
       document.getElementById("set-sfx-vol").disabled = !Sound.s.sfx;
+      document.getElementById("set-pronunciation-vol").disabled = !Sound.s.pronunciation;
     },
     open(from) { this.from = from; document.getElementById("settings").hidden = false; document.getElementById("set-music").focus(); },
     close() { document.getElementById("settings").hidden = true; if (this.from) this.from.focus(); }

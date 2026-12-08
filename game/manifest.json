@@ -1,9 +1,8 @@
-
 {
   "id": "/game/",
   "name": "Little Lines - Alphabet Tracing",
   "short_name": "Little Lines",
-  "description": "A fun alphabet tracing game for children in English, Tamil and Telugu.",
+  "description": "Seven languages and numbers for playful handwriting learning.",
   "start_url": "/game/",
   "scope": "/game/",
   "display": "standalone",

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Support Little Hands – Demo contribution page</title>
+<meta name="description" content="A demo contribution page for Little Hands, the seven-language handwriting game for children.">
+<meta property="og:title" content="Support Little Hands"><meta property="og:description" content="Thank you for supporting joyful multilingual learning. This contribution page uses demo details only.">
+<meta property="og:type" content="website"><meta name="twitter:card" content="summary_large_image">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap" rel="stylesheet"><link rel="stylesheet" href="css/style.css">
+</head><body><main class="support-page">
+<a class="support-link" href="index.html">⬅️ Back to Little Hands</a>
+<div class="logo-hand" aria-hidden="true">✋</div><h1>Support Little Hands</h1>
+<p>Thank you for helping little hands discover the joy of writing.</p>
+<div id="demo-label" class="demo-label">Demo only · No real payment details</div>
+<div id="qr-placeholder" class="qr-placeholder"><span aria-hidden="true">❤️</span><strong>Demo QR placeholder</strong></div>
+<img id="support-qr" class="qr-image" alt="Contribution QR code" hidden>
+<div class="upi-row"><code id="upi-id"></code><button id="copy-upi" class="btn-round" aria-label="Copy UPI ID" title="Copy UPI ID">📋</button></div>
+<p id="copy-status" role="status" aria-live="polite"></p>
+<ol><li>These are demo details, not a payment destination.</li><li>Once real details are provided, check the recipient in your UPI app before contributing.</li><li>Little Hands never collects bank details or confirms payments.</li></ol>
+<a href="index.html" class="btn-kid c-mint">Back to the game</a>
+</main><script src="js/config.js"></script><script src="js/support.js"></script>
+  <!-- PWA Service Worker -->
+  <script>
+  if ("serviceWorker" in navigator) {
+    window.addEventListener("load", async () => {
+      try {
+        const registration =
+          await navigator.serviceWorker.register(
+            "/game/service-worker.js",
+            { scope: "/game/" }
+          );
+
+        console.log(
+          "Little Lines PWA ready:",
+          registration.scope
+        );
+
+      } catch (error) {
+        console.error(
+          "PWA registration failed:",
+          error
+        );
+      }
+    });
+  }
+  </script>
+  </body></html>

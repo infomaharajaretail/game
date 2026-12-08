@@ -3,21 +3,22 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Little Hands – Let's learn to write!</title>
-  <meta name="description" content="A playful handwriting tracing game for children aged 3–7 in English, Tamil and Telugu.">
+  <title>Little Hands – Version 4 | Seven-language writing play</title>
+  <meta name="description" content="Explore seven languages and numbers with playful handwriting, pronunciation and colourful practice for children aged 3–7.">
+  <meta property="og:title" content="Little Hands – Version 4">
+  <meta property="og:description" content="Seven languages, colourful handwriting and joyful learning for little hands.">
+  <meta property="og:type" content="website">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="theme-color" content="#edf8f6">
+  <link rel="manifest" href="manifest.json">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.2.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+Tamil:wght@500;700&family=Noto+Sans+Telugu:wght@500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">  
-  <!-- PWA Configuration -->
-  <meta name="theme-color" content="#fffaf2">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <link rel="manifest" href="/game/manifest.json">
-  <link rel="apple-touch-icon" href="/game/assets/icons/icon-192.png">
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Noto+Sans+Tamil:wght@500;700&family=Noto+Sans+Telugu:wght@500;700&family=Noto+Sans+Malayalam:wght@500;700&family=Noto+Sans+Kannada:wght@500;700&family=Noto+Sans+Bengali:wght@500;700&family=Noto+Sans+Devanagari:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
   <!-- Floating background shapes -->
-  <div class="bg-blobs" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+
 
   <!-- ============ HOME SCREEN ============ -->
   <main id="home-screen" class="screen active container py-4">
@@ -30,12 +31,23 @@
     <section aria-label="Choose a language">
       <div id="language-cards" class="row g-4 justify-content-center"></div>
     </section>
+    <footer class="home-footer"><a class="support-link" href="support.html">❤️ Support Little Hands</a></footer>
+  </main>
+
+  <main id="category-screen" class="screen browse-screen">
+    <header class="browse-header"><button id="category-back" class="btn-round" aria-label="Back to languages">⬅️</button><div><h1 id="category-heading"></h1><p>Categories</p></div><button class="btn-round" data-open-settings aria-label="Sound settings">⚙️</button></header>
+    <div id="category-cards" class="category-grid"></div>
+  </main>
+  <main id="letters-screen" class="screen browse-screen">
+    <header class="browse-header"><button id="letters-back" class="btn-round" aria-label="Back to categories">⬅️</button><div><h1 id="letters-heading"></h1><p id="letters-count"></p></div><button class="btn-round" data-open-settings aria-label="Sound settings">⚙️</button></header>
+    <div id="letter-grid" class="letter-grid"></div>
   </main>
 
   <!-- ============ LEARNING SCREEN ============ -->
   <main id="learn-screen" class="screen container-lg py-3">
     <header class="learn-header">
-      <button id="btn-home" class="btn-round" aria-label="Home">🏠</button>
+      <button id="btn-home" class="btn-round" aria-label="Home" title="Home">🏠</button>
+      <button id="btn-letters" class="btn-round" aria-label="Back to letters" title="Letters">🔤</button>
       <div class="header-info">
         <span id="lang-badge" class="lang-badge"></span>
         <span id="lesson-label" class="lesson-label"></span>
@@ -47,7 +59,7 @@
       <button class="btn-round btn-settings" data-open-settings aria-label="Sound settings">⚙️</button>
     </header>
 
-    <div class="row g-3 g-lg-4 align-items-stretch mt-1">
+    <div class="lesson-workspace">
       <!-- Letter + word card -->
       <section class="col-12 col-md-4">
         <div class="card-kid info-card h-100">
@@ -55,6 +67,8 @@
           <div id="word-image" class="word-image float" aria-hidden="true"></div>
           <div id="word-text" class="word-text"></div>
           <div id="word-meaning" class="word-meaning"></div>
+          <button id="btn-pronounce" class="btn-round" aria-label="Speak letter and word" title="Speak letter and word">🔊</button>
+          <p id="pronunciation-status" class="pronunciation-status" role="status"></p>
           <div class="mascot-row">
             <div class="mascot" aria-hidden="true">🦉</div>
             <div id="mascot-bubble" class="bubble" role="status" aria-live="polite"></div>
@@ -86,6 +100,7 @@
       </section>
     </div>
 
+    <div id="colour-palette" class="colour-palette" aria-label="Drawing colours" hidden></div>
     <!-- Controls -->
     <nav class="controls" aria-label="Game controls">
       <button id="btn-prev" class="btn-kid c-lilac"><span aria-hidden="true">⬅️</span><small>Back</small></button>
@@ -94,6 +109,7 @@
       <button id="btn-arrows" class="btn-kid c-mint" aria-pressed="true"><span aria-hidden="true">➡️</span><small>Arrows</small></button>
       <button id="btn-help" class="btn-kid c-sun"><span aria-hidden="true">👆</span><small>Help</small></button>
       <button id="btn-hints" class="btn-kid c-pink" aria-pressed="true" aria-label="Hints"><span aria-hidden="true">💡</span><small>Hints</small></button>
+      <button id="btn-colour" class="btn-kid c-sun" aria-label="Drawing colour" aria-expanded="false" aria-controls="colour-palette"><span aria-hidden="true">🎨</span><small>Colour</small></button>
       <button id="btn-next" class="btn-kid c-orange"><span aria-hidden="true">➡️</span><small>Next</small></button>
     </nav>
   </main>
@@ -122,14 +138,19 @@
       <label class="set-row"><span>Effects volume</span><input type="range" id="set-sfx-vol" min="0" max="100"></label>
       <label class="set-row"><span>🦉 Owl voice</span><input type="checkbox" id="set-voice" role="switch"></label>
       <label class="set-row"><span>👆 Auto demo</span><input type="checkbox" id="set-demo" role="switch"></label>
+      <label class="set-row"><span>🔊 Letter pronunciation</span><input type="checkbox" id="set-pronunciation" role="switch"></label>
+      <label class="set-row"><span>Pronunciation volume</span><input type="range" id="set-pronunciation-vol" min="0" max="100"></label>
       <button id="btn-settings-close" class="btn-kid c-mint wide mt-2"><span aria-hidden="true">✅</span><small>Done</small></button>
     </div>
   </div>
 
+  <script src="js/config.js"></script>
   <script src="js/audio.js"></script>
   <script src="js/lessons.js"></script>
-  <script src="js/app.js"></script>  
-  <!-- PWA Service Worker -->
+  <script src="js/app.js"></script>
+  <script src="js/offline.js"></script>
+
+    <!-- PWA Service Worker -->
   <script>
   if ("serviceWorker" in navigator) {
     window.addEventListener("load", async () => {
@@ -154,6 +175,5 @@
     });
   }
   </script>
-
 </body>
 </html>
